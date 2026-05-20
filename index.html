@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AURA Retouch AI - 智慧型自動修圖與影像優化平台</title>
+  
+  <!-- Meta Descriptions for SEO -->
+  <meta name="description" content="AURA Retouch AI 是一款極速、美觀且全自動的相片分析與修圖軟體。具備 AI 智能偵測、多種風格濾鏡以及實時 Before/After 對比滑桿，為您提供專業級的影像修復體驗。">
+  <meta name="keywords" content="自動修圖, AI 修圖, 影像優化, 照片分析, 濾鏡, Canvas 圖像處理, 前後對比">
+  <meta name="author" content="Antigravity Team">
+  
+  <!-- FontAwesome Icons CDN -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <!-- Main Stylesheet -->
+  <link rel="stylesheet" href="index.css">
+</head>
+<body>
+
+  <!-- Decorative Aurora Glow Elements -->
+  <div class="aurora-blur-1"></div>
+  <div class="aurora-blur-2"></div>
+
+  <div class="app-container">
+    
+    <!-- Top Navigation Header -->
+    <header>
+      <div class="logo">
+        <div class="logo-icon">A</div>
+        <h1 class="logo-text">AURA <span>Retouch AI</span></h1>
+      </div>
+      <div class="app-badge" id="ai-status-badge">
+        <div class="pulse-dot"></div>
+        <span id="badge-text">AI 引擎已就緒</span>
+      </div>
+    </header>
+
+    <!-- Main Dashboard Grid -->
+    <main class="dashboard">
+      
+      <!-- Left Pane: Interactive Viewport & AI Insights -->
+      <section class="main-view">
+        
+        <!-- Editor Card Container -->
+        <div class="editor-card" id="drop-zone">
+          
+          <!-- Image Scan Laser Animation -->
+          <div class="scan-overlay" id="scan-overlay">
+            <div class="scan-line"></div>
+          </div>
+
+          <!-- 1. Initial State: Upload Placeholder -->
+          <div class="upload-placeholder" id="upload-placeholder">
+            <div class="upload-icon-container" id="upload-icon-trigger">
+              <i class="fa-solid fa-cloud-arrow-up"></i>
+            </div>
+            <h2>拖曳照片至此或點擊上傳</h2>
+            <p style="color: var(--color-text-muted); font-size: 14px;">支援 JPG, PNG, WEBP 等格式，影像僅在瀏覽器本機處理，安全不洩漏</p>
+            <button class="upload-btn" id="upload-btn-trigger">選擇本機照片</button>
+            <input type="file" id="image-input" accept="image/*">
+
+            <!-- Presets Section -->
+            <div class="presets-container">
+              <div class="presets-title">或點選下方精美範例快速體驗</div>
+              <div class="presets-grid">
+                <div class="preset-card" data-preset="portrait">
+                  <div class="preset-thumb-dummy"><i class="fa-solid fa-user"></i></div>
+                  <span>精緻人像</span>
+                </div>
+                <div class="preset-card" data-preset="landscape">
+                  <div class="preset-thumb-dummy"><i class="fa-solid fa-mountain-sun"></i></div>
+                  <span>金黃日落</span>
+                </div>
+                <div class="preset-card" data-preset="food">
+                  <div class="preset-thumb-dummy"><i class="fa-solid fa-utensils"></i></div>
+                  <span>美味食記</span>
+                </div>
+                <div class="preset-card" data-preset="night">
+                  <div class="preset-thumb-dummy"><i class="fa-solid fa-city"></i></div>
+                  <span>霓虹夜景</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 2. Active State: Canvas Before/After Viewport -->
+          <div class="image-viewport" id="image-viewport">
+            <div class="comparison-slider-wrapper" id="comparison-slider-wrapper">
+              
+              <!-- Floating Indicators -->
+              <div class="view-badge before">Original</div>
+              <div class="view-badge after" id="after-badge">AI Retouched</div>
+              
+              <!-- Layered Canvases -->
+              <!-- The "After" layer is behind, showing the modified image -->
+              <canvas id="canvas-after" class="canvas-layer after-layer"></canvas>
+              
+              <!-- The "Before" layer is on top, clipped from the right side -->
+              <canvas id="canvas-before" class="canvas-layer before-layer"></canvas>
+              
+              <!-- Sliding Split line & handle -->
+              <div class="split-handle" id="split-handle">
+                <div class="split-handle-circle">
+                  <i class="fa-solid fa-arrows-left-right"></i>
+                </div>
+              </div>
+              
+            </div>
+          </div>
+
+        </div>
+
+        <!-- 3. Bottom Panel: AI Analysis & Optimization Ideas -->
+        <div class="analysis-panel" id="analysis-panel">
+          
+          <div class="analysis-header">
+            <h3><i class="fa-solid fa-wand-magic-sparkles"></i> AI 智能分析與影像偵測回饋</h3>
+            <div class="status-indicator">
+              <div class="status-dot"></div>
+              <span id="analysis-status">診斷完成</span>
+            </div>
+          </div>
+
+          <!-- Parameters Dynamic Grid -->
+          <div class="analysis-grid">
+            <div class="analysis-item">
+              <span class="analysis-item-label">偵測場景分類</span>
+              <span class="analysis-item-value" id="detect-scene">未偵測</span>
+            </div>
+            <div class="analysis-item">
+              <span class="analysis-item-label">曝光與光影強度</span>
+              <span class="analysis-item-value" id="detect-brightness">--</span>
+            </div>
+            <div class="analysis-item">
+              <span class="analysis-item-label">主要色彩傾向</span>
+              <span class="analysis-item-value" id="detect-tone">--</span>
+            </div>
+            <div class="analysis-item">
+              <span class="analysis-item-label">細節銳利程度</span>
+              <span class="analysis-item-value" id="detect-details">--</span>
+            </div>
+          </div>
+
+          <!-- Generated Ideas Panel -->
+          <hr style="border: 0; border-top: 1px solid rgba(255, 255, 255, 0.05); margin: 6px 0;">
+          <div class="ideas-panel">
+            <div class="ideas-title">
+              <i class="fa-solid fa-lightbulb"></i> AURA AI 產生的修圖想法建議：
+            </div>
+            <div class="ideas-list" id="ideas-list">
+              <!-- Dynamically populated by app.js -->
+              <div class="idea-card">
+                <div class="idea-icon"><i class="fa-solid fa-image"></i></div>
+                <div class="idea-details">
+                  <span class="idea-headline">等待上傳影像...</span>
+                  <span class="idea-desc">請先拖曳上傳您的相片或選擇範例，AI 將為您即時診斷並分析修圖點子。</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+      </section>
+
+      <!-- Right Pane: Control Sidebar -->
+      <aside class="control-sidebar">
+        
+        <div class="sidebar-panel">
+          <h2 class="section-title"><i class="fa-solid fa-sliders"></i> AURA 自動控制閥</h2>
+          
+          <!-- One-click AI Action -->
+          <div class="action-area">
+            <button class="btn-ai-action" id="btn-ai-retouch" disabled>
+              <i class="fa-solid fa-bolt"></i> ✨ AI 一鍵自動修圖
+            </button>
+
+            <!-- Auto-retouch pipeline stepper -->
+            <div class="retouch-pipeline" id="retouch-pipeline">
+              <div class="pipeline-header">
+                <span class="pipeline-title">正在極速修復影像中</span>
+                <span class="pipeline-percentage" id="pipeline-percentage">0%</span>
+              </div>
+              <div class="pipeline-bar-bg">
+                <div class="pipeline-bar-fill" id="pipeline-bar-fill"></div>
+              </div>
+              <div class="pipeline-steps">
+                <div class="pipeline-step" id="step-light">
+                  <div class="pipeline-step-dot"><i class="fa-solid fa-check"></i></div>
+                  <span>1. 重新平衡曝光與對比</span>
+                </div>
+                <div class="pipeline-step" id="step-color">
+                  <div class="pipeline-step-dot"><i class="fa-solid fa-check"></i></div>
+                  <span>2. 調節色彩立體重構</span>
+                </div>
+                <div class="pipeline-step" id="step-sharp">
+                  <div class="pipeline-step-dot"><i class="fa-solid fa-check"></i></div>
+                  <span>3. 智能銳化與邊緣去噪</span>
+                </div>
+                <div class="pipeline-step" id="step-apply">
+                  <div class="pipeline-step-dot"><i class="fa-solid fa-check"></i></div>
+                  <span>4. 套用高質感定調濾鏡</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Manual Fine-tuning Panel (unlocked after retouching or upon override) -->
+          <div class="tuning-controls" id="tuning-controls">
+            <h3 style="font-size: 14.5px; font-weight: 700; color: var(--color-text-muted); margin-bottom: -4px;">
+              <i class="fa-solid fa-wand-magic"></i> 手動微調優化
+            </h3>
+
+            <!-- 1. Exposure -->
+            <div class="control-group">
+              <div class="control-label-row">
+                <span>曝光度 (Exposure)</span>
+                <span class="control-value" id="val-exposure">0</span>
+              </div>
+              <input type="range" id="range-exposure" min="-100" max="100" value="0">
+            </div>
+
+            <!-- 2. Contrast -->
+            <div class="control-group">
+              <div class="control-label-row">
+                <span>對比度 (Contrast)</span>
+                <span class="control-value" id="val-contrast">0</span>
+              </div>
+              <input type="range" id="range-contrast" min="-100" max="100" value="0">
+            </div>
+
+            <!-- 3. Saturation -->
+            <div class="control-group">
+              <div class="control-label-row">
+                <span>飽和度 (Saturation)</span>
+                <span class="control-value" id="val-saturation">0</span>
+              </div>
+              <input type="range" id="range-saturation" min="-100" max="100" value="0">
+            </div>
+
+            <!-- 4. Warmth -->
+            <div class="control-group">
+              <div class="control-label-row">
+                <span>色溫/暖色 (Temperature)</span>
+                <span class="control-value" id="val-temperature">0</span>
+              </div>
+              <input type="range" id="range-temperature" min="-100" max="100" value="0">
+            </div>
+
+            <!-- 5. Sharpness (Blur/Sharpen CSS filter equivalent) -->
+            <div class="control-group">
+              <div class="control-label-row">
+                <span>銳利與清晰 (Clarity)</span>
+                <span class="control-value" id="val-clarity">0</span>
+              </div>
+              <input type="range" id="range-clarity" min="-100" max="100" value="0">
+            </div>
+
+            <!-- 6. Vignette (Canvas gradient) -->
+            <div class="control-group">
+              <div class="control-label-row">
+                <span>暗角強度 (Vignette)</span>
+                <span class="control-value" id="val-vignette">0</span>
+              </div>
+              <input type="range" id="range-vignette" min="0" max="100" value="0">
+            </div>
+
+            <!-- Styles & Filters section -->
+            <div class="filters-section">
+              <h3 style="font-size: 14.5px; font-weight: 700; color: var(--color-text-muted); margin-bottom: 2px;">
+                <i class="fa-solid fa-palette"></i> 潮流風格濾鏡
+              </h3>
+              <div class="filters-grid">
+                <button class="filter-thumb-btn active" data-filter="none">
+                  <div class="filter-preview-dummy"></div>
+                  <span>無濾鏡</span>
+                </button>
+                <button class="filter-thumb-btn" data-filter="cyberpunk">
+                  <div class="filter-preview-dummy"></div>
+                  <span>賽博朋克</span>
+                </button>
+                <button class="filter-thumb-btn" data-filter="film">
+                  <div class="filter-preview-dummy"></div>
+                  <span>電影底片</span>
+                </button>
+                <button class="filter-thumb-btn" data-filter="japanese">
+                  <div class="filter-preview-dummy"></div>
+                  <span>日系清新</span>
+                </button>
+                <button class="filter-thumb-btn" data-filter="vintage">
+                  <div class="filter-preview-dummy"></div>
+                  <span>復古懷舊</span>
+                </button>
+                <button class="filter-thumb-btn" data-filter="aurora">
+                  <div class="filter-preview-dummy"></div>
+                  <span>極光之夢</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Bottom Row Control Buttons -->
+            <div class="export-container">
+              <button class="btn-reset" id="btn-reset-all" title="重設所有微調與濾鏡">
+                <i class="fa-solid fa-arrow-rotate-left"></i>
+              </button>
+              <button class="btn-export" id="btn-export" disabled>
+                <i class="fa-solid fa-download"></i> 匯出高清相片
+              </button>
+            </div>
+
+          </div>
+
+        </div>
+
+      </aside>
+
+    </main>
+
+  </div>
+
+  <!-- Javascript Core Logic -->
+  <script src="app.js"></script>
+</body>
+</html>
